@@ -9,6 +9,14 @@ git.Commit{
     Hash:    "a81f23",
     Subject: "feat(auth): add Google login",
 }
+
+
+Stage 2: parsing
+Hash        = a81f23
+Type        = feat
+Scope       = auth
+Description = add Google login
+Breaking    = false
 	
 */
 
