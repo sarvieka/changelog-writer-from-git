@@ -1,0 +1,18 @@
+# Generated changelog output
+/CHANGELOG.md
+/CHANGELOG.json
+
+# Local executable
+/changelog-writer
+*.test
+coverage.out
+
+# Local secrets and environment settings
+.env
+.env.*
+!.env.example
+
+# Operating system and editor files
+.DS_Store
+.idea/
+.vscode/

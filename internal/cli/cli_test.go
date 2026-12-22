@@ -104,6 +104,71 @@ func TestRunJSONPipelineAndFormatSelection(t *testing.T) {
 	}
 }
 
+func TestRunCompleteCLIWithAllCommitKinds(t *testing.T) {
+	repo, start := makeTestRepo(t)
+	commitFile(t, repo, "feature.txt", "feature", "feat: add search")
+	featureHash := gitOutput(t, repo, "rev-parse", "HEAD")
+	commitFile(t, repo, "fix.txt", "fix", "fix(parser): handle empty input")
+	commitFile(t, repo, "api.txt", "api", "feat(api)!: replace endpoint", "BREAKING CHANGE: clients must update", "Migration: run migrate-v2")
+	runGit(t, repo, "revert", "--no-edit", featureHash)
+	commitFile(t, repo, "notes.txt", "notes", "Update local notes")
+	end := gitOutput(t, repo, "rev-parse", "HEAD")
+
+	markdownPath := filepath.Join(t.TempDir(), "CHANGELOG.md")
+	if err := Run([]string{"--repo", repo, "--from", start, "--to", end, "--output", markdownPath}); err != nil {
+		t.Fatalf("Run(markdown) error = %v", err)
+	}
+	markdown, err := os.ReadFile(markdownPath)
+	if err != nil {
+		t.Fatalf("read Markdown output: %v", err)
+	}
+	for _, want := range []string{
+		"## Features", "## Bug Fixes", "## Other Changes", "feat(api)!", "clients must update",
+		"Migration", "migrate\\-v2", "Reverts", featureHash, "Update local notes", "add search", "handle empty input",
+	} {
+		if !strings.Contains(string(markdown), want) {
+			t.Errorf("complete Markdown output missing %q:\n%s", want, markdown)
+		}
+	}
+
+	jsonPath := filepath.Join(t.TempDir(), "CHANGELOG.json")
+	if err := Run([]string{"--repo", repo, "--from", start, "--to", end, "--format", "json", "--output", jsonPath}); err != nil {
+		t.Fatalf("Run(json) error = %v", err)
+	}
+	data, err := os.ReadFile(jsonPath)
+	if err != nil {
+		t.Fatalf("read JSON output: %v", err)
+	}
+	var document changelog.Changelog
+	if err := json.Unmarshal(data, &document); err != nil {
+		t.Fatalf("invalid JSON output: %v\n%s", err, data)
+	}
+	if len(document.Sections) != 3 {
+		t.Fatalf("JSON has %d sections, want 3: %#v", len(document.Sections), document.Sections)
+	}
+	var sawBreaking, sawMigration, sawRevert, sawNonConventional, sawFeature, sawFix bool
+	for _, section := range document.Sections {
+		for _, commit := range section.Commits {
+			switch {
+			case commit.Type == "feat" && commit.Breaking:
+				sawBreaking = commit.BreakingDetails == "clients must update"
+				sawMigration = len(commit.MigrationFooters) == 1 && commit.MigrationFooters[0].Value == "run migrate-v2"
+			case len(commit.RevertReferences) == 1:
+				sawRevert = commit.RevertReferences[0] == featureHash
+			case !commit.Conventional && commit.Description == "Update local notes":
+				sawNonConventional = true
+			case commit.Type == "feat" && commit.Description == "add search":
+				sawFeature = true
+			case commit.Type == "fix" && commit.Description == "handle empty input":
+				sawFix = true
+			}
+		}
+	}
+	if !sawBreaking || !sawMigration || !sawRevert || !sawNonConventional || !sawFeature || !sawFix {
+		t.Fatalf("JSON output missed expected commit metadata: breaking=%t migration=%t revert=%t nonconventional=%t feature=%t fix=%t\n%#v", sawBreaking, sawMigration, sawRevert, sawNonConventional, sawFeature, sawFix, document)
+	}
+}
+
 func TestRunReportsGitAndFileErrors(t *testing.T) {
 	repo, start := makeTestRepo(t)
 	output := filepath.Join(t.TempDir(), "unused.md")

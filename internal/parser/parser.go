@@ -1,9 +1,8 @@
 // Package parser classifies commit subjects and extracts relevant message footers.
 package parser
 
-
 /*
-Stage 1 output: 
+Stage 1 output:
 
 git.Commit{
     Hash:    "a81f23",
@@ -17,7 +16,7 @@ Type        = feat
 Scope       = auth
 Description = add Google login
 Breaking    = false
-	
+
 */
 
 import (

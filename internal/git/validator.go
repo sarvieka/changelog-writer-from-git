@@ -4,9 +4,10 @@ import (
 	"fmt"
 	"strings"
 )
+
 // It receives our collection of Commit objects and checks whether every commit is valid.
 // ValidateCommits checks that commits have valid, unique hashes and non-empty subjects.
-func ValidateCommits(commits []Commit) error { // if all commits are valid, returns nil, otherwise returns an error. 
+func ValidateCommits(commits []Commit) error { // if all commits are valid, returns nil, otherwise returns an error.
 
 	seen := make(map[string]int, len(commits)) // map to track seen commit hashes and their positions in the slice
 

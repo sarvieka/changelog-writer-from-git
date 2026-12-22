@@ -19,9 +19,8 @@ type ParsedCommit struct {
 	MigrationFooters []Footer
 }
 
-
 /*
-ParsedCommit object: 
+ParsedCommit object:
 Example ParsedCommit{
     Hash:        "a81f23",
     Type:        "feat",

@@ -62,7 +62,7 @@ func parseArgs(args []string) (config, error) {
 	if flags.NArg() != 0 {
 		return config{}, fmt.Errorf("unexpected positional arguments: %s", strings.Join(flags.Args(), " "))
 	}
-	
+
 	if strings.TrimSpace(options.from) == "" {
 		return config{}, fmt.Errorf("--from is required; provide the starting Git revision")
 	}
