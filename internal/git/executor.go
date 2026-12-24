@@ -2,6 +2,7 @@ package git
 
 // executor.go retrieves the Git history.
 import (
+	"context"
 	"fmt"     // System.out equivalent for java
 	"os/exec" // running external commands (like git log / git status etc.)
 )
@@ -14,9 +15,13 @@ import (
 // exec.Command: function that prepares external system commands to be run from the go program. it takes 2 parameters: the command to run (git) "string" and the arguments to pass to that command (like -C, repoPath, log, --format=%H%x09%s, startRevision+".."+endRevision)
 
 func RunGitLog(repoPath string, startRevision string, endRevision string) (string, error) {
-	cmd := exec.Command("git", "-C", repoPath, "log", "--format=%H%x09%s", startRevision+".."+endRevision) // git -C /path/to/repo log --format=%H%x09%s v1.0.0..HEAD
+	return RunGitLogContext(context.Background(), repoPath, startRevision, endRevision)
+}
+
+// RunGitLogContext runs RunGitLog with cancellation and deadline support.
+func RunGitLogContext(ctx context.Context, repoPath, startRevision, endRevision string) (string, error) {
+	cmd := exec.CommandContext(ctx, "git", "-C", repoPath, "log", "--format=%H%x09%s", startRevision+".."+endRevision)
 	output, err := cmd.Output()
-	// if there is an error:
 	if err != nil {
 		return "", fmt.Errorf("git log failed: %w", err)
 	}

@@ -35,6 +35,15 @@ func RenderMarkdown(document changelog.Changelog) (string, error) {
 				output.WriteString(":** ")
 			}
 			output.WriteString(escapeMarkdown(commit.Description))
+			if commit.Hash != "" {
+				shortHash := commit.Hash
+				if len(shortHash) > 7 {
+					shortHash = shortHash[:7]
+				}
+				output.WriteString(" `")
+				output.WriteString(shortHash)
+				output.WriteByte('`')
+			}
 			output.WriteByte('\n')
 
 			if commit.Breaking && commit.BreakingDetails != "" {
