@@ -4,8 +4,14 @@
 
 # Local executable
 /changelog-writer
+/backend/changelog-api
 *.test
 coverage.out
+
+# Frontend dependencies and build output
+/frontend/node_modules/
+/frontend/dist/
+npm-debug.log*
 
 # Local secrets and environment settings
 .env
