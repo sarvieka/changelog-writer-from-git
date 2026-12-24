@@ -2,6 +2,9 @@
 
 Changelog Writer From Git reads commit history from a Git repository and writes a changelog in Markdown or JSON. It groups Conventional Commit subjects into stable categories and retains breaking-change details, migration footers, and revert references.
 
+<img width="1740" height="1654" alt="image" src="https://github.com/user-attachments/assets/d0d6b902-3126-4789-ba08-03e4795f1b51" />
+
+
 ## Features
 
 - Reads a revision range from a local Git repository without changing its history.
